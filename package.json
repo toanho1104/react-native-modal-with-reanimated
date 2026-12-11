@@ -15,17 +15,6 @@
   "files": [
     "src",
     "lib",
-    "android",
-    "ios",
-    "cpp",
-    "*.podspec",
-    "react-native.config.js",
-    "!ios/build",
-    "!android/build",
-    "!android/gradle",
-    "!android/gradlew",
-    "!android/gradlew.bat",
-    "!android/local.properties",
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
@@ -44,20 +33,31 @@
   "keywords": [
     "react-native",
     "ios",
-    "android"
+    "android",
+    "modal",
+    "reanimated",
+    "react-native-reanimated",
+    "animation",
+    "dialog",
+    "popup",
+    "keyboard",
+    "safe-area",
+    "expo"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com.git"
+    "url": "git+https://github.com/toanho1104/react-native-modal-with-reanimated.git"
   },
-  "author": "Toan Ho <toanho1104@gmail.com> (https://github.com)",
+  "author": "Toan Ho <toanho1104@gmail.com> (https://github.com/toanho1104)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/issues"
+    "url": "https://github.com/toanho1104/react-native-modal-with-reanimated/issues"
   },
-  "homepage": "https://github.com#readme",
+  "homepage": "https://github.com/toanho1104/react-native-modal-with-reanimated#readme",
   "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
+    "registry": "https://registry.npmjs.org/",
+    "access": "public",
+    "tag": "beta"
   },
   "devDependencies": {
     "@commitlint/config-conventional": "^21.2.4",
