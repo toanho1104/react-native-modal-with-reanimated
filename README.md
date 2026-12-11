@@ -14,6 +14,10 @@ A smooth React Native modal built on the native `Modal` and Reanimated. It offer
   - `react-native-worklets` >= 0.13.0
   - `react-native-safe-area-context` >= 5.11.1
 
+- Official setup guides, if you are new to Reanimated 4 or something does not work:
+  [Reanimated — Getting started](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started/)
+  and [Worklets](https://docs.swmansion.com/react-native-worklets/docs/).
+
 ### Expo
 
 ```sh
@@ -34,7 +38,7 @@ Expo Go works only if its SDK bundles compatible Reanimated and Worklets version
    yarn add react-native-modal-with-reanimated@beta react-native-reanimated react-native-worklets react-native-safe-area-context
    ```
 
-2. Add the worklets plugin as the **last** entry of `plugins` in `babel.config.js`:
+2. Add the worklets plugin as the **last** entry of `plugins` in `babel.config.js` (see the [Reanimated getting started guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started/) for details):
 
    ```js
    module.exports = {
@@ -62,7 +66,7 @@ Expo Go works only if its SDK bundles compatible Reanimated and Worklets version
 
 - `react-native-reanimated` runs the animations on the UI thread.
 - `react-native-worklets` is required by Reanimated 4 itself (the worklet runtime moved there). This library also uses its `scheduleOnRN` to report when an animation ends. Its Babel plugin turns animation code into UI-thread worklets.
-- `react-native-safe-area-context` measures notch, home indicator and status bar insets natively for the built-in safe-area padding.
+- `react-native-safe-area-context` measures notch, home indicator and status bar insets natively for the built-in safe-area padding. React Native's own `SafeAreaView` is not used: it is iOS only, is deprecated in favour of this package, and gives no inset values that the modal can combine with the keyboard offset.
 
 They are peers, not bundled, because they contain native code: native modules must be installed in the app to be linked, and an app must have exactly one copy of each, shared with other libraries such as React Navigation.
 
