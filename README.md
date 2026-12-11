@@ -6,23 +6,65 @@ A smooth React Native modal built on the native `Modal` and Reanimated. It offer
 
 ## Install
 
-```sh
-npm install react-native-modal-with-reanimated
-```
+### Requirements
 
-Peer dependencies (Reanimated 4 needs `react-native-worklets`):
+- React Native **New Architecture** is required. Reanimated 4 does not support the old architecture; apps still on the old architecture should stay on Reanimated 3.x, which this library does not support.
+- Peer dependencies:
+  - `react-native-reanimated` >= 4.7.1
+  - `react-native-worklets` >= 0.13.0
+  - `react-native-safe-area-context` >= 5.11.1
 
-- `react-native-reanimated` >= 4.7.1
-- `react-native-worklets` >= 0.13.0
-- `react-native-safe-area-context` >= 5.11.1
-
-Install them in your app. With Expo:
+### Expo
 
 ```sh
-npx expo install react-native-reanimated react-native-worklets react-native-safe-area-context
+npx expo install react-native-modal-with-reanimated@beta react-native-reanimated react-native-worklets react-native-safe-area-context
 ```
 
-Without Expo, install them with your package manager and follow the Reanimated setup guide (Babel plugin / worklets).
+`babel-preset-expo` already configures the worklets Babel plugin, so no Babel change is needed.
+
+Expo Go works only if its SDK bundles compatible Reanimated and Worklets versions. Otherwise, use a development build.
+
+### React Native CLI
+
+1. Install the library and its peer dependencies:
+
+   ```sh
+   npm install react-native-modal-with-reanimated@beta react-native-reanimated react-native-worklets react-native-safe-area-context
+   # or
+   yarn add react-native-modal-with-reanimated@beta react-native-reanimated react-native-worklets react-native-safe-area-context
+   ```
+
+2. Add the worklets plugin as the **last** entry of `plugins` in `babel.config.js`:
+
+   ```js
+   module.exports = {
+     presets: ['module:@react-native/babel-preset'],
+     plugins: [
+       // ...other plugins
+       'react-native-worklets/plugin', // must be last
+     ],
+   };
+   ```
+
+3. Install the iOS pods:
+
+   ```sh
+   cd ios && pod install
+   ```
+
+4. Restart Metro with a cache reset:
+
+   ```sh
+   npx react-native start --reset-cache
+   ```
+
+### Why these peer dependencies?
+
+- `react-native-reanimated` runs the animations on the UI thread.
+- `react-native-worklets` is required by Reanimated 4 itself (the worklet runtime moved there). This library also uses its `scheduleOnRN` to report when an animation ends. Its Babel plugin turns animation code into UI-thread worklets.
+- `react-native-safe-area-context` measures notch, home indicator and status bar insets natively for the built-in safe-area padding.
+
+They are peers, not bundled, because they contain native code: native modules must be installed in the app to be linked, and an app must have exactly one copy of each, shared with other libraries such as React Navigation.
 
 ## Quick start
 
