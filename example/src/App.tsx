@@ -1,12 +1,53 @@
-import { Text, View, StyleSheet } from 'react-native';
-import { VERSION } from 'react-native-modal-with-reanimated';
+import { useRef } from 'react';
+import { Button, StyleSheet, Text, View } from 'react-native';
+import {
+  ReanimatedModal,
+  useReanimatedModal,
+  type ModalAnimation,
+  type ReanimatedModalRef,
+} from 'react-native-modal-with-reanimated';
 
-const result = VERSION;
+function HookDemo({ animation }: { animation: ModalAnimation }) {
+  const modal = useReanimatedModal();
+  return (
+    <>
+      <Button title={`Hook: ${animation}`} onPress={modal.open} />
+      <ReanimatedModal {...modal.props} animation={animation}>
+        <View style={styles.card}>
+          <Text>{animation} animation</Text>
+          <Button title="Close" onPress={modal.close} />
+        </View>
+      </ReanimatedModal>
+    </>
+  );
+}
 
 export default function App() {
+  const ref = useRef<ReanimatedModalRef>(null);
+  const custom = useReanimatedModal();
+
   return (
     <View style={styles.container}>
-      <Text>Version: {result}</Text>
+      <HookDemo animation="fade" />
+      <HookDemo animation="slide" />
+      <HookDemo animation="scale" />
+      <Button title="Ref" onPress={() => ref.current?.open()} />
+      <ReanimatedModal ref={ref} animation="scale">
+        <View style={styles.card}>
+          <Text>Opened with a ref</Text>
+          <Button title="Close" onPress={() => ref.current?.close()} />
+        </View>
+      </ReanimatedModal>
+      <Button title="Custom backdrop" onPress={custom.open} />
+      <ReanimatedModal
+        {...custom.props}
+        renderBackdrop={() => <View style={styles.tint} />}
+      >
+        <View style={styles.card}>
+          <Text>Tinted backdrop</Text>
+          <Button title="Close" onPress={custom.close} />
+        </View>
+      </ReanimatedModal>
     </View>
   );
 }
@@ -16,5 +57,16 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 12,
+  },
+  card: {
+    backgroundColor: 'white',
+    padding: 24,
+    borderRadius: 12,
+    gap: 12,
+  },
+  tint: {
+    flex: 1,
+    backgroundColor: 'rgba(40,60,120,0.55)',
   },
 });

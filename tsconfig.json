@@ -25,6 +25,8 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
+    "moduleSuffixes": [".native", ""],
+    "types": ["jest"],
     "target": "ESNext",
     "verbatimModuleSyntax": true
   },
