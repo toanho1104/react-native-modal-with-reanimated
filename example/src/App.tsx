@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   ReanimatedModal,
   useReanimatedModal,
@@ -22,6 +22,24 @@ function HookDemo({ animation }: { animation: ModalAnimation }) {
   );
 }
 
+function FormDemo() {
+  const modal = useReanimatedModal();
+  return (
+    <>
+      <Button title="Form" onPress={modal.open} />
+      <ReanimatedModal {...modal.props} animation="slide">
+        <View style={styles.formWrap}>
+          <View style={styles.card}>
+            <Text>Form (keyboard avoidance)</Text>
+            <TextInput placeholder="Type here" style={styles.input} />
+            <Button title="Close" onPress={modal.close} />
+          </View>
+        </View>
+      </ReanimatedModal>
+    </>
+  );
+}
+
 export default function App() {
   const ref = useRef<ReanimatedModalRef>(null);
   const custom = useReanimatedModal();
@@ -31,6 +49,7 @@ export default function App() {
       <HookDemo animation="fade" />
       <HookDemo animation="slide" />
       <HookDemo animation="scale" />
+      <FormDemo />
       <Button title="Ref" onPress={() => ref.current?.open()} />
       <ReanimatedModal ref={ref} animation="scale">
         <View style={styles.card}>
@@ -64,6 +83,17 @@ const styles = StyleSheet.create({
     padding: 24,
     borderRadius: 12,
     gap: 12,
+  },
+  formWrap: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignSelf: 'stretch',
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    padding: 8,
   },
   tint: {
     flex: 1,

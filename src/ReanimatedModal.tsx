@@ -12,10 +12,67 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { getContentStyle } from './animations';
-import type { ReanimatedModalProps, ReanimatedModalRef } from './types';
+import { useKeyboardOffset } from './useKeyboardOffset';
+import type {
+  ModalAnimation,
+  ReanimatedModalProps,
+  ReanimatedModalRef,
+} from './types';
+
+type ContentProps = {
+  animation: ModalAnimation;
+  progress: SharedValue<number>;
+  screenHeight: number;
+  avoidKeyboard: boolean;
+  safeArea: boolean;
+  contentStyle: ReanimatedModalProps['contentStyle'];
+  testID: string;
+  children: ReanimatedModalProps['children'];
+};
+
+function ModalContent({
+  animation,
+  progress,
+  screenHeight,
+  avoidKeyboard,
+  safeArea,
+  contentStyle,
+  testID,
+  children,
+}: ContentProps) {
+  const insets = useSafeAreaInsets();
+  const keyboard = useKeyboardOffset(avoidKeyboard);
+  const top = safeArea ? insets.top : 0;
+  const left = safeArea ? insets.left : 0;
+  const right = safeArea ? insets.right : 0;
+  const bottomInset = safeArea ? insets.bottom : 0;
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    ...getContentStyle(animation, progress.value, screenHeight),
+    paddingTop: top,
+    paddingLeft: left,
+    paddingRight: right,
+    paddingBottom: Math.max(bottomInset, keyboard.value),
+  }));
+
+  return (
+    <Animated.View
+      testID={`${testID}-content`}
+      pointerEvents="box-none"
+      style={[styles.content, contentStyle, animatedStyle]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
 
 export const ReanimatedModal = forwardRef<
   ReanimatedModalRef,
@@ -32,6 +89,8 @@ export const ReanimatedModal = forwardRef<
     renderBackdrop,
     closeOnBackdropPress = true,
     contentStyle,
+    avoidKeyboard = true,
+    safeArea = true,
     testID = 'reanimated-modal',
     children,
   },
@@ -99,9 +158,6 @@ export const ReanimatedModal = forwardRef<
   const screenHeight = Dimensions.get('window').height;
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
-  const contentAnimatedStyle = useAnimatedStyle(() =>
-    getContentStyle(animation, progress.value, screenHeight)
-  );
 
   if (!mounted && !open) {
     return null;
@@ -116,35 +172,42 @@ export const ReanimatedModal = forwardRef<
       navigationBarTranslucent
       onRequestClose={requestClose}
     >
-      <Pressable
-        style={StyleSheet.absoluteFill}
-        onPress={closeOnBackdropPress ? requestClose : undefined}
-      >
-        {renderBackdrop ? (
-          renderBackdrop(progress)
-        ) : (
-          <Animated.View
-            testID={`${testID}-backdrop`}
-            style={[
-              StyleSheet.absoluteFill,
-              { backgroundColor: backdropColor },
-              backdropStyle,
-            ]}
-          />
-        )}
-      </Pressable>
-      <Animated.View
-        testID={`${testID}-content`}
-        pointerEvents="box-none"
-        style={[styles.content, contentStyle, contentAnimatedStyle]}
-      >
-        {children}
-      </Animated.View>
+      <SafeAreaProvider style={styles.provider}>
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={closeOnBackdropPress ? requestClose : undefined}
+        >
+          {renderBackdrop ? (
+            renderBackdrop(progress)
+          ) : (
+            <Animated.View
+              testID={`${testID}-backdrop`}
+              style={[
+                StyleSheet.absoluteFill,
+                { backgroundColor: backdropColor },
+                backdropStyle,
+              ]}
+            />
+          )}
+        </Pressable>
+        <ModalContent
+          animation={animation}
+          progress={progress}
+          screenHeight={screenHeight}
+          avoidKeyboard={avoidKeyboard}
+          safeArea={safeArea}
+          contentStyle={contentStyle}
+          testID={testID}
+        >
+          {children}
+        </ModalContent>
+      </SafeAreaProvider>
     </Modal>
   );
 });
 
 const styles = StyleSheet.create({
+  provider: { flex: 1 },
   content: {
     position: 'absolute',
     top: 0,

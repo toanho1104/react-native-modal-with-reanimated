@@ -15,6 +15,10 @@ export type ReanimatedModalProps = {
   renderBackdrop?: (progress: SharedValue<number>) => ReactNode;
   closeOnBackdropPress?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  /** Lift the content above the keyboard. Default: true. */
+  avoidKeyboard?: boolean;
+  /** Pad the content by the safe-area insets. Default: true. */
+  safeArea?: boolean;
   testID?: string;
   children?: ReactNode;
 };
