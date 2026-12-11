@@ -6,7 +6,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Dimensions, Modal, Pressable, StyleSheet } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -26,6 +31,8 @@ import type {
   ReanimatedModalProps,
   ReanimatedModalRef,
 } from './types';
+
+const DEFAULT_EASING = Easing.out(Easing.cubic);
 
 type ContentProps = {
   animation: ModalAnimation;
@@ -85,6 +92,7 @@ export const ReanimatedModal = forwardRef<
     onClosed,
     animation = 'fade',
     duration = 250,
+    easing = DEFAULT_EASING,
     backdropColor = 'rgba(0,0,0,0.5)',
     renderBackdrop,
     closeOnBackdropPress = true,
@@ -102,6 +110,8 @@ export const ReanimatedModal = forwardRef<
   const [mounted, setMounted] = useState(open);
   const progress = useSharedValue(0);
   const wasOpen = useRef(false);
+  const easingRef = useRef(easing);
+  easingRef.current = easing;
 
   const callbacks = useRef({ onOpened, onClosed });
   callbacks.current = { onOpened, onClosed };
@@ -127,7 +137,7 @@ export const ReanimatedModal = forwardRef<
       setMounted(true);
       progress.value = withTiming(
         1,
-        { duration, easing: Easing.out(Easing.cubic) },
+        { duration, easing: easingRef.current },
         (finished) => {
           if (finished) {
             scheduleOnRN(handleOpened);
@@ -138,7 +148,7 @@ export const ReanimatedModal = forwardRef<
       wasOpen.current = false;
       progress.value = withTiming(
         0,
-        { duration, easing: Easing.out(Easing.cubic) },
+        { duration, easing: easingRef.current },
         (finished) => {
           if (finished) {
             scheduleOnRN(handleClosed);
@@ -155,7 +165,7 @@ export const ReanimatedModal = forwardRef<
     onClose?.();
   }, [controlled, onClose]);
 
-  const screenHeight = Dimensions.get('window').height;
+  const screenHeight = useWindowDimensions().height;
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
 

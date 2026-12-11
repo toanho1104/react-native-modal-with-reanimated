@@ -1,6 +1,6 @@
 {
   "name": "react-native-modal-with-reanimated",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.1",
   "description": "Smooth React Native modal built on the native Modal and Reanimated",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
@@ -36,6 +36,7 @@
     "clean": "del-cli lib",
     "prepare": "bob build",
     "typecheck": "tsc",
+    "typecheck:example": "tsc -p example",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "test": "jest",
     "release": "release-it --only-version"

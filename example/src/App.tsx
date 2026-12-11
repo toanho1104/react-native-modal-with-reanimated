@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Easing } from 'react-native-reanimated';
 import {
   ReanimatedModal,
   useReanimatedModal,
@@ -40,6 +41,26 @@ function FormDemo() {
   );
 }
 
+function EasingDemo() {
+  const modal = useReanimatedModal();
+  return (
+    <>
+      <Button title="Easing: linear" onPress={modal.open} />
+      <ReanimatedModal
+        {...modal.props}
+        animation="slide"
+        duration={600}
+        easing={Easing.linear}
+      >
+        <View style={styles.card}>
+          <Text>Linear easing, 600 ms</Text>
+          <Button title="Close" onPress={modal.close} />
+        </View>
+      </ReanimatedModal>
+    </>
+  );
+}
+
 export default function App() {
   const ref = useRef<ReanimatedModalRef>(null);
   const custom = useReanimatedModal();
@@ -50,6 +71,7 @@ export default function App() {
       <HookDemo animation="slide" />
       <HookDemo animation="scale" />
       <FormDemo />
+      <EasingDemo />
       <Button title="Ref" onPress={() => ref.current?.open()} />
       <ReanimatedModal ref={ref} animation="scale">
         <View style={styles.card}>

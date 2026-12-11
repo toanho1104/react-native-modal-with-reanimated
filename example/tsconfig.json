@@ -1,6 +1,9 @@
 {
   "extends": "../tsconfig",
   "compilerOptions": {
-    // Avoid expo-cli auto-generating a tsconfig
-  }
+    "rootDir": "..",
+    "types": []
+  },
+  "include": ["src"],
+  "exclude": ["node_modules"]
 }

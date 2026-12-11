@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import type { SharedValue } from 'react-native-reanimated';
+import type { EasingFunction, SharedValue } from 'react-native-reanimated';
 
 export type ModalAnimation = 'fade' | 'slide' | 'scale';
 
@@ -11,6 +11,8 @@ export type ReanimatedModalProps = {
   onClosed?: () => void;
   animation?: ModalAnimation;
   duration?: number;
+  /** Easing for open and close. Default: Easing.out(Easing.cubic). */
+  easing?: EasingFunction;
   backdropColor?: string;
   renderBackdrop?: (progress: SharedValue<number>) => ReactNode;
   closeOnBackdropPress?: boolean;
