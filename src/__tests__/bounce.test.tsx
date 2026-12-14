@@ -151,7 +151,7 @@ describe('AC3: bounce close uses withTiming', () => {
     expect(call?.[1]).toEqual({ duration: DURATION, easing });
   });
 
-  it('AC3: unmounts after duration ms and calls onClosed once', async () => {
+  it('AC3: unmounts after 0.8 x duration ms and calls onClosed once', async () => {
     const onClosed = jest.fn();
     const view = await render(
       modal({ visible: true, animation: 'bounce', onClosed })
@@ -160,10 +160,11 @@ describe('AC3: bounce close uses withTiming', () => {
     await view.rerender(
       modal({ visible: false, animation: 'bounce', onClosed })
     );
-    await advance(DURATION - 50);
+    // polish AC4: default (no easing) exit is 80% of duration
+    await advance(DURATION * 0.8 - 50);
     expect(screen.queryByTestId('m-content')).not.toBeNull();
     expect(onClosed).not.toHaveBeenCalled();
-    await advance(100);
+    await advance(60);
     expect(screen.queryByTestId('m-content')).toBeNull();
     expect(onClosed).toHaveBeenCalledTimes(1);
   });

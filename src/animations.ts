@@ -1,6 +1,7 @@
 import type { ModalAnimation } from './types';
 
-export const SCALE_START = 0.85;
+export const SCALE_START = 0.9;
+export const EXIT_DURATION_RATIO = 0.8;
 export const BOUNCE_START = 0.6;
 
 export function getContentStyle(
@@ -11,7 +12,7 @@ export function getContentStyle(
   'worklet';
   if (animation === 'slide') {
     return {
-      opacity: progress,
+      opacity: 1,
       transform: [{ translateY: (1 - progress) * screenHeight }],
     };
   }
