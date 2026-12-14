@@ -16,6 +16,7 @@ import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
+  withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -24,7 +25,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { getContentStyle } from './animations';
+import { EXIT_DURATION_RATIO, getContentStyle } from './animations';
 import { useKeyboardOffset } from './useKeyboardOffset';
 import type {
   ModalAnimation,
@@ -92,7 +93,7 @@ export const ReanimatedModal = forwardRef<
     onClosed,
     animation = 'fade',
     duration = 250,
-    easing = DEFAULT_EASING,
+    easing: easingProp,
     backdropColor = 'rgba(0,0,0,0.5)',
     renderBackdrop,
     closeOnBackdropPress = true,
@@ -110,8 +111,15 @@ export const ReanimatedModal = forwardRef<
   const [mounted, setMounted] = useState(open);
   const progress = useSharedValue(0);
   const wasOpen = useRef(false);
+  const easing = easingProp ?? DEFAULT_EASING;
   const easingRef = useRef(easing);
   easingRef.current = easing;
+  const easingPassedRef = useRef(easingProp !== undefined);
+  easingPassedRef.current = easingProp !== undefined;
+  const animationRef = useRef(animation);
+  animationRef.current = animation;
+  const durationRef = useRef(duration);
+  durationRef.current = duration;
 
   const callbacks = useRef({ onOpened, onClosed });
   callbacks.current = { onOpened, onClosed };
@@ -135,20 +143,35 @@ export const ReanimatedModal = forwardRef<
     if (open) {
       wasOpen.current = true;
       setMounted(true);
-      progress.value = withTiming(
-        1,
-        { duration, easing: easingRef.current },
-        (finished) => {
-          if (finished) {
-            scheduleOnRN(handleOpened);
-          }
+      const onOpenEnd = (finished?: boolean) => {
+        'worklet';
+        if (finished) {
+          scheduleOnRN(handleOpened);
         }
-      );
+      };
+      progress.value =
+        animationRef.current === 'bounce'
+          ? withSpring(
+              1,
+              { duration: durationRef.current, dampingRatio: 0.55 },
+              onOpenEnd
+            )
+          : withTiming(
+              1,
+              { duration: durationRef.current, easing: easingRef.current },
+              onOpenEnd
+            );
     } else if (wasOpen.current) {
       wasOpen.current = false;
+      const customEasing = easingPassedRef.current;
       progress.value = withTiming(
         0,
-        { duration, easing: easingRef.current },
+        {
+          duration: customEasing
+            ? durationRef.current
+            : Math.round(durationRef.current * EXIT_DURATION_RATIO),
+          easing: customEasing ? easingRef.current : Easing.in(Easing.cubic),
+        },
         (finished) => {
           if (finished) {
             scheduleOnRN(handleClosed);
@@ -156,7 +179,7 @@ export const ReanimatedModal = forwardRef<
         }
       );
     }
-  }, [open, duration, progress, handleOpened, handleClosed]);
+  }, [open, progress, handleOpened, handleClosed]);
 
   const requestClose = useCallback(() => {
     if (!controlled) {
@@ -167,7 +190,9 @@ export const ReanimatedModal = forwardRef<
 
   const screenHeight = useWindowDimensions().height;
 
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(progress.value, 1),
+  }));
 
   if (!mounted && !open) {
     return null;

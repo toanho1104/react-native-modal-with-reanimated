@@ -1,8 +1,18 @@
 # react-native-modal-with-reanimated
 
-A smooth React Native modal built on the native `Modal` and Reanimated. It offers three animations (fade, slide, scale), keyboard avoidance, safe-area padding and a custom backdrop.
+A smooth React Native modal built on the native `Modal` and Reanimated. It offers four animations (fade, slide, scale, bounce), keyboard avoidance, safe-area padding and a custom backdrop. Animations run on the UI thread, and you can drive the modal with a hook, a ref or a controlled `visible` prop.
 
-> **Beta:** this package is a beta (`0.1.0-beta.1`). The API may change before 1.0.
+> **Beta:** this package is a beta (`0.1.0-beta.2`). The API may change before 1.0.
+
+## Features
+
+- Animations run on the UI thread with Reanimated.
+- Four presets: `fade`, `slide`, `scale` and `bounce`.
+- Three ways to drive it: a hook, a ref, or a controlled `visible` prop.
+- Custom backdrop through `renderBackdrop`, driven by the animation progress.
+- Keyboard avoidance and safe-area padding are on by default.
+- No `react-native-gesture-handler` needed.
+- Small: one component, one hook and a few types.
 
 ## Install
 
@@ -72,8 +82,10 @@ They are peers, not bundled, because they contain native code: native modules mu
 
 ## Quick start
 
+A complete component: a button opens a card, and a button inside the card closes it.
+
 ```tsx
-import { Button, Text, View } from 'react-native';
+import { Button, StyleSheet, Text, View } from 'react-native';
 import {
   ReanimatedModal,
   useReanimatedModal,
@@ -83,53 +95,188 @@ export function Example() {
   const modal = useReanimatedModal();
 
   return (
-    <>
+    <View style={styles.screen}>
       <Button title="Open" onPress={modal.open} />
       <ReanimatedModal {...modal.props} animation="slide">
-        <View style={{ backgroundColor: 'white', padding: 24 }}>
-          <Text>Hello</Text>
+        <View style={styles.card}>
+          <Text style={styles.title}>Hello</Text>
           <Button title="Close" onPress={modal.close} />
         </View>
       </ReanimatedModal>
-    </>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  card: {
+    backgroundColor: 'white',
+    padding: 24,
+    borderRadius: 16,
+    minWidth: 240,
+  },
+  title: { fontSize: 18, fontWeight: '600', marginBottom: 12 },
+});
 ```
 
-`useReanimatedModal()` returns `{ isOpen, open, close, props }`. Spread `props` (`visible` and `onClose`) on the modal.
+## Usage
 
-## Ref usage
+There are three ways to open and close the modal. Pick one per modal.
+
+### Hook
+
+`useReanimatedModal()` keeps the open state for you and returns `{ isOpen, open, close, props }`. Spread `props` (`visible` and `onClose`) on the modal, as in the quick start above. This is the simplest option.
+
+### Ref usage
 
 Without a `visible` prop the modal manages its own state. Open and close it through a ref.
 
 ```tsx
 import { useRef } from 'react';
+import { Button, View } from 'react-native';
 import {
   ReanimatedModal,
   type ReanimatedModalRef,
 } from 'react-native-modal-with-reanimated';
 
-const ref = useRef<ReanimatedModalRef>(null);
+export function RefExample() {
+  const ref = useRef<ReanimatedModalRef>(null);
 
-<Button title="Open" onPress={() => ref.current?.open()} />
-<ReanimatedModal ref={ref} animation="scale">
-  <Button title="Close" onPress={() => ref.current?.close()} />
-</ReanimatedModal>
+  return (
+    <View style={{ flex: 1, justifyContent: 'center' }}>
+      <Button title="Open" onPress={() => ref.current?.open()} />
+      <ReanimatedModal ref={ref} animation="scale">
+        <View style={{ backgroundColor: 'white', padding: 24 }}>
+          <Button title="Close" onPress={() => ref.current?.close()} />
+        </View>
+      </ReanimatedModal>
+    </View>
+  );
+}
 ```
 
-## Controlled `visible` usage
+In this mode a backdrop press or the Android back button also closes the modal, and `onClose` (if set) is still called.
+
+### Controlled `visible` usage
 
 Pass `visible` to control the modal yourself. Update your state in `onClose`, which is called on backdrop press and on the Android back button.
 
 ```tsx
-const [visible, setVisible] = useState(false);
+import { useState } from 'react';
+import { Button, Text, View } from 'react-native';
+import { ReanimatedModal } from 'react-native-modal-with-reanimated';
 
-<ReanimatedModal visible={visible} onClose={() => setVisible(false)}>
-  {/* content */}
-</ReanimatedModal>
+export function ControlledExample() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <View style={{ flex: 1, justifyContent: 'center' }}>
+      <Button title="Open" onPress={() => setVisible(true)} />
+      <ReanimatedModal visible={visible} onClose={() => setVisible(false)}>
+        <View style={{ backgroundColor: 'white', padding: 24 }}>
+          <Text>Controlled</Text>
+          <Button title="Close" onPress={() => setVisible(false)} />
+        </View>
+      </ReanimatedModal>
+    </View>
+  );
+}
 ```
 
 The modal stays mounted until the close animation ends, then calls `onClosed`.
+
+## Animations
+
+Set the preset with `animation` (default `'fade'`). The backdrop always fades with the animation progress.
+
+| Preset (`animation` value) | What moves | Start values |
+| --- | --- | --- |
+| `fade` | Content opacity | Opacity 0 |
+| `slide` | Content moves up from the bottom edge of the screen, without a content fade | Fully below the screen |
+| `scale` | Content scales up and fades in | Scale 0.9, opacity 0 |
+| `bounce` | Content scales up and fades in with a spring that overshoots | Scale 0.6, opacity 0 |
+
+`slide` moves the content without a fade (the backdrop still fades), and `scale` starts from 0.9.
+
+`bounce` opens with a spring (small overshoot); `easing` applies to its close only, and the close has no bounce.
+
+A spring takes longer to settle: the `bounce` open takes about 1.5x `duration` in practice.
+
+Exit rule: when `easing` is not set, close uses an ease-in curve and lasts 80% of `duration`; when you set `easing`, it is used for open and close with the full `duration`.
+
+```tsx
+import { Button, Text, View } from 'react-native';
+import { Easing } from 'react-native-reanimated';
+import {
+  ReanimatedModal,
+  useReanimatedModal,
+} from 'react-native-modal-with-reanimated';
+
+export function SlowLinear() {
+  const modal = useReanimatedModal();
+
+  return (
+    <View style={{ flex: 1, justifyContent: 'center' }}>
+      <Button title="Open" onPress={modal.open} />
+      <ReanimatedModal
+        {...modal.props}
+        animation="scale"
+        duration={500}
+        easing={Easing.linear}
+      >
+        <View style={{ backgroundColor: 'white', padding: 24 }}>
+          <Text>Linear, 500 ms</Text>
+        </View>
+      </ReanimatedModal>
+    </View>
+  );
+}
+```
+
+## Callbacks
+
+| Callback | When it runs |
+| --- | --- |
+| `onClose` | The user asks to close: backdrop press (if `closeOnBackdropPress`) or Android back button. It does not run when you call `close()` yourself. |
+| `onOpened` | The open animation has finished. |
+| `onClosed` | The close animation has finished and the modal is unmounted. |
+
+Use `onClose` to update your state, `onOpened` for work that needs the finished layout, and `onClosed` for cleanup.
+
+```tsx
+import { useRef, useState, type ComponentRef } from 'react';
+import { Button, TextInput, View } from 'react-native';
+import {
+  ReanimatedModal,
+  useReanimatedModal,
+} from 'react-native-modal-with-reanimated';
+
+export function CallbacksExample() {
+  const modal = useReanimatedModal();
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const [text, setText] = useState('');
+
+  return (
+    <View style={{ flex: 1, justifyContent: 'center' }}>
+      <Button title="Open" onPress={modal.open} />
+      <ReanimatedModal
+        {...modal.props}
+        onOpened={() => inputRef.current?.focus()}
+        onClosed={() => setText('')}
+      >
+        <View style={{ backgroundColor: 'white', padding: 24, width: 280 }}>
+          <TextInput
+            ref={inputRef}
+            value={text}
+            onChangeText={setText}
+            placeholder="Type here"
+          />
+        </View>
+      </ReanimatedModal>
+    </View>
+  );
+}
+```
 
 ## Props
 
@@ -139,9 +286,9 @@ The modal stays mounted until the close animation ends, then calls `onClosed`.
 | `onClose` | `() => void` | `undefined` | Called on backdrop press or Android back. |
 | `onOpened` | `() => void` | `undefined` | Called when the open animation finishes. |
 | `onClosed` | `() => void` | `undefined` | Called when the close animation finishes. |
-| `animation` | `'fade' \| 'slide' \| 'scale'` | `'fade'` | Content animation. |
+| `animation` | `'fade' \| 'slide' \| 'scale' \| 'bounce'` | `'fade'` | Content animation. |
 | `duration` | `number` | `250` | Animation time in ms. |
-| `easing` | `EasingFunction` | `Easing.out(Easing.cubic)` | Easing for open and close. |
+| `easing` | `EasingFunction` | `Easing.out(Easing.cubic)` | Easing for open and close (for `bounce`, close only). When not set, close uses ease-in at 80% of `duration`. |
 | `backdropColor` | `string` | `'rgba(0,0,0,0.5)'` | Backdrop color. |
 | `renderBackdrop` | `(progress: SharedValue<number>) => ReactNode` | `undefined` | Replaces the default backdrop. |
 | `closeOnBackdropPress` | `boolean` | `true` | Call `onClose` when the backdrop is pressed. |
@@ -151,12 +298,46 @@ The modal stays mounted until the close animation ends, then calls `onClosed`.
 | `testID` | `string` | `'reanimated-modal'` | Base test id (`-content` and `-backdrop` are appended). |
 | `children` | `ReactNode` | `undefined` | Modal content. |
 
+## API
+
+### `useReanimatedModal()`
+
+Returns `UseReanimatedModalResult`:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `isOpen` | `boolean` | Whether the modal is open. |
+| `open` | `() => void` | Opens the modal. |
+| `close` | `() => void` | Closes the modal. |
+| `props` | `{ visible: boolean; onClose: () => void }` | Spread on `ReanimatedModal`. |
+
+### `ReanimatedModalRef`
+
+| Method | Description |
+| --- | --- |
+| `open()` | Opens the modal. |
+| `close()` | Closes the modal. |
+
+### Exports
+
+- Component and hook: `ReanimatedModal`, `useReanimatedModal`.
+- Types: `ReanimatedModalProps`, `ReanimatedModalRef`, `UseReanimatedModalResult`, `ModalAnimation`.
+- `VERSION`: the package version string (`'0.1.0-beta.2'`).
+
 ## Custom backdrop
 
 `renderBackdrop` receives the animation `progress` shared value (0 closed, 1 open). Use it to build your own backdrop. It is rendered inside the backdrop press area, so `closeOnBackdropPress` still works.
 
 ```tsx
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { Button, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  type SharedValue,
+} from 'react-native-reanimated';
+import {
+  ReanimatedModal,
+  useReanimatedModal,
+} from 'react-native-modal-with-reanimated';
 
 function Tint({ progress }: { progress: SharedValue<number> }) {
   const style = useAnimatedStyle(() => ({ opacity: progress.value }));
@@ -167,19 +348,224 @@ function Tint({ progress }: { progress: SharedValue<number> }) {
   );
 }
 
-<ReanimatedModal
-  {...modal.props}
-  renderBackdrop={(progress) => <Tint progress={progress} />}
->
-  {/* content */}
-</ReanimatedModal>
+export function TintExample() {
+  const modal = useReanimatedModal();
+
+  return (
+    <View style={{ flex: 1, justifyContent: 'center' }}>
+      <Button title="Open" onPress={modal.open} />
+      <ReanimatedModal
+        {...modal.props}
+        renderBackdrop={(progress) => <Tint progress={progress} />}
+      >
+        <View style={{ backgroundColor: 'white', padding: 24 }}>
+          <Button title="Close" onPress={modal.close} />
+        </View>
+      </ReanimatedModal>
+    </View>
+  );
+}
+```
+
+### Blur backdrop
+
+`expo-blur` is an optional package that your app installs itself (`npx expo install expo-blur`); this library does not depend on it. Wrap `BlurView` in an `Animated.View` and animate the wrapper's opacity with `progress`. Do not animate `BlurView` props.
+
+```tsx
+import { StyleSheet } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { BlurView } from 'expo-blur';
+
+function BlurBackdrop({ progress }: { progress: SharedValue<number> }) {
+  const style = useAnimatedStyle(() => ({ opacity: progress.value }));
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, style]}>
+      <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
+    </Animated.View>
+  );
+}
+
+// <ReanimatedModal
+//   {...modal.props}
+//   renderBackdrop={(progress) => <BlurBackdrop progress={progress} />}
+// >
+```
+
+## Recipes
+
+### Confirm dialog
+
+```tsx
+import { Button, StyleSheet, Text, View } from 'react-native';
+import {
+  ReanimatedModal,
+  useReanimatedModal,
+} from 'react-native-modal-with-reanimated';
+
+export function ConfirmDialog({ onConfirm }: { onConfirm: () => void }) {
+  const modal = useReanimatedModal();
+
+  return (
+    <View>
+      <Button title="Delete" onPress={modal.open} />
+      <ReanimatedModal {...modal.props} animation="scale">
+        <View style={styles.card}>
+          <Text style={styles.title}>Delete this item?</Text>
+          <View style={styles.row}>
+            <Button title="Cancel" onPress={modal.close} />
+            <Button
+              title="Delete"
+              color="#d32f2f"
+              onPress={() => {
+                modal.close();
+                onConfirm();
+              }}
+            />
+          </View>
+        </View>
+      </ReanimatedModal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: 'white', padding: 24, borderRadius: 16, width: 280 },
+  title: { fontSize: 16, fontWeight: '600', marginBottom: 16 },
+  row: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
+});
+```
+
+### Form with a keyboard
+
+`avoidKeyboard` is on by default, so the card lifts above the keyboard.
+
+```tsx
+import { Button, StyleSheet, TextInput, View } from 'react-native';
+import {
+  ReanimatedModal,
+  useReanimatedModal,
+} from 'react-native-modal-with-reanimated';
+
+export function FormExample() {
+  const modal = useReanimatedModal();
+
+  return (
+    <View>
+      <Button title="Sign in" onPress={modal.open} />
+      <ReanimatedModal {...modal.props} animation="slide">
+        <View style={styles.card}>
+          <TextInput style={styles.input} placeholder="Email" />
+          <TextInput style={styles.input} placeholder="Password" secureTextEntry />
+          <Button title="Submit" onPress={modal.close} />
+        </View>
+      </ReanimatedModal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: 'white', padding: 24, borderRadius: 16, width: 300 },
+  input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 10, marginBottom: 12 },
+});
+```
+
+### Bottom-positioned card
+
+The content container centers its children. Use `contentStyle` to push the card to the bottom.
+
+```tsx
+import { Button, Text, View } from 'react-native';
+import {
+  ReanimatedModal,
+  useReanimatedModal,
+} from 'react-native-modal-with-reanimated';
+
+export function BottomCard() {
+  const modal = useReanimatedModal();
+
+  return (
+    <View>
+      <Button title="Open" onPress={modal.open} />
+      <ReanimatedModal
+        {...modal.props}
+        animation="slide"
+        contentStyle={{ justifyContent: 'flex-end' }}
+      >
+        <View style={{ backgroundColor: 'white', padding: 24, width: '100%' }}>
+          <Text>Bottom card</Text>
+        </View>
+      </ReanimatedModal>
+    </View>
+  );
+}
+```
+
+### Full-width content
+
+Children are centered, so give them `width: '100%'` (or `alignSelf: 'stretch'`) to fill the width.
+
+```tsx
+import { Button, Text, View } from 'react-native';
+import {
+  ReanimatedModal,
+  useReanimatedModal,
+} from 'react-native-modal-with-reanimated';
+
+export function FullWidth() {
+  const modal = useReanimatedModal();
+
+  return (
+    <View>
+      <Button title="Open" onPress={modal.open} />
+      <ReanimatedModal {...modal.props}>
+        <View style={{ backgroundColor: 'white', padding: 24, width: '100%' }}>
+          <Text>Full width</Text>
+          <Button title="Close" onPress={modal.close} />
+        </View>
+      </ReanimatedModal>
+    </View>
+  );
+}
 ```
 
 ## Keyboard & safe area
 
 - `avoidKeyboard` (default `true`) adds bottom padding equal to the keyboard height, so inputs stay visible.
-- `safeArea` (default `true`) pads the content by the device safe-area insets (notch, home indicator). The modal provides its own `SafeAreaProvider`, because a native modal is outside the app tree.
+- `safeArea` (default `true`) pads the content by the device safe-area insets (notch, home indicator). The modal provides its own `SafeAreaProvider`, because a native modal is outside the app tree. It works without your app's `SafeAreaProvider`.
 - Set either to `false` to take over the layout yourself.
+
+## Testing
+
+The modal renders these test ids, built from the `testID` prop (default `'reanimated-modal'`):
+
+- `${testID}-content`: the animated content container.
+- `${testID}-backdrop`: the default backdrop (not rendered when you use `renderBackdrop`).
+
+```tsx
+import { Text } from 'react-native';
+import { render, screen } from '@testing-library/react-native';
+import { ReanimatedModal } from 'react-native-modal-with-reanimated';
+
+test('shows the modal content', async () => {
+  await render(
+    <ReanimatedModal visible testID="my-modal">
+      <Text>Hi</Text>
+    </ReanimatedModal>
+  );
+  expect(screen.getByTestId('my-modal-content')).toBeTruthy();
+});
+```
+
+Your Jest setup needs Reanimated's test utilities (see the Reanimated testing docs) and the safe-area mock from `react-native-safe-area-context/jest/mock`. The example uses `@testing-library/react-native` 14, where `render` is async; on older versions drop the `await`.
+
+## Troubleshooting
+
+- **Animations do not run or the app crashes on start (React Native CLI):** the worklets Babel plugin is probably missing. Add `'react-native-worklets/plugin'` as the last Babel plugin, then restart Metro with `npx react-native start --reset-cache`. Rebuild the app if you changed native dependencies.
+- **Expo Go shows a version mismatch for Reanimated or Worklets:** Expo Go bundles fixed versions. Use a development build instead.
+- **Crash or errors on the old architecture:** not supported. Reanimated 4 needs the New Architecture.
 
 ## Example app
 

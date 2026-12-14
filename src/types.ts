@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { EasingFunction, SharedValue } from 'react-native-reanimated';
 
-export type ModalAnimation = 'fade' | 'slide' | 'scale';
+export type ModalAnimation = 'fade' | 'slide' | 'scale' | 'bounce';
 
 export type ReanimatedModalProps = {
   visible?: boolean;
