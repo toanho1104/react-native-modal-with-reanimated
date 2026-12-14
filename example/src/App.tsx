@@ -8,11 +8,17 @@ import {
   type ReanimatedModalRef,
 } from 'react-native-modal-with-reanimated';
 
-function HookDemo({ animation }: { animation: ModalAnimation }) {
+function HookDemo({
+  animation,
+  title = `Hook: ${animation}`,
+}: {
+  animation: ModalAnimation;
+  title?: string;
+}) {
   const modal = useReanimatedModal();
   return (
     <>
-      <Button title={`Hook: ${animation}`} onPress={modal.open} />
+      <Button title={title} onPress={modal.open} />
       <ReanimatedModal {...modal.props} animation={animation}>
         <View style={styles.card}>
           <Text>{animation} animation</Text>
@@ -70,6 +76,7 @@ export default function App() {
       <HookDemo animation="fade" />
       <HookDemo animation="slide" />
       <HookDemo animation="scale" />
+      <HookDemo animation="bounce" title="Bounce" />
       <FormDemo />
       <EasingDemo />
       <Button title="Ref" onPress={() => ref.current?.open()} />

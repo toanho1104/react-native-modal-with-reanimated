@@ -1,8 +1,8 @@
 # react-native-modal-with-reanimated
 
-A smooth React Native modal built on the native `Modal` and Reanimated. It offers three animations (fade, slide, scale), keyboard avoidance, safe-area padding and a custom backdrop.
+A smooth React Native modal built on the native `Modal` and Reanimated. It offers four animations (fade, slide, scale, bounce), keyboard avoidance, safe-area padding and a custom backdrop.
 
-> **Beta:** this package is a beta (`0.1.0-beta.1`). The API may change before 1.0.
+> **Beta:** this package is a beta (`0.1.0-beta.2`). The API may change before 1.0.
 
 ## Install
 
@@ -129,6 +129,8 @@ const [visible, setVisible] = useState(false);
 </ReanimatedModal>
 ```
 
+`bounce` opens with a spring (small overshoot); `easing` applies to its close only, and the close has no bounce.
+
 The modal stays mounted until the close animation ends, then calls `onClosed`.
 
 ## Props
@@ -139,9 +141,9 @@ The modal stays mounted until the close animation ends, then calls `onClosed`.
 | `onClose` | `() => void` | `undefined` | Called on backdrop press or Android back. |
 | `onOpened` | `() => void` | `undefined` | Called when the open animation finishes. |
 | `onClosed` | `() => void` | `undefined` | Called when the close animation finishes. |
-| `animation` | `'fade' \| 'slide' \| 'scale'` | `'fade'` | Content animation. |
+| `animation` | `'fade' \| 'slide' \| 'scale' \| 'bounce'` | `'fade'` | Content animation. |
 | `duration` | `number` | `250` | Animation time in ms. |
-| `easing` | `EasingFunction` | `Easing.out(Easing.cubic)` | Easing for open and close. |
+| `easing` | `EasingFunction` | `Easing.out(Easing.cubic)` | Easing for open and close (for `bounce`, close only). |
 | `backdropColor` | `string` | `'rgba(0,0,0,0.5)'` | Backdrop color. |
 | `renderBackdrop` | `(progress: SharedValue<number>) => ReactNode` | `undefined` | Replaces the default backdrop. |
 | `closeOnBackdropPress` | `boolean` | `true` | Call `onClose` when the backdrop is pressed. |
