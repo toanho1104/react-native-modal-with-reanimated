@@ -25,7 +25,7 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { getContentStyle } from './animations';
+import { EXIT_DURATION_RATIO, getContentStyle } from './animations';
 import { useKeyboardOffset } from './useKeyboardOffset';
 import type {
   ModalAnimation,
@@ -93,7 +93,7 @@ export const ReanimatedModal = forwardRef<
     onClosed,
     animation = 'fade',
     duration = 250,
-    easing = DEFAULT_EASING,
+    easing: easingProp,
     backdropColor = 'rgba(0,0,0,0.5)',
     renderBackdrop,
     closeOnBackdropPress = true,
@@ -111,8 +111,11 @@ export const ReanimatedModal = forwardRef<
   const [mounted, setMounted] = useState(open);
   const progress = useSharedValue(0);
   const wasOpen = useRef(false);
+  const easing = easingProp ?? DEFAULT_EASING;
   const easingRef = useRef(easing);
   easingRef.current = easing;
+  const easingPassedRef = useRef(easingProp !== undefined);
+  easingPassedRef.current = easingProp !== undefined;
   const animationRef = useRef(animation);
   animationRef.current = animation;
   const durationRef = useRef(duration);
@@ -160,9 +163,15 @@ export const ReanimatedModal = forwardRef<
             );
     } else if (wasOpen.current) {
       wasOpen.current = false;
+      const customEasing = easingPassedRef.current;
       progress.value = withTiming(
         0,
-        { duration: durationRef.current, easing: easingRef.current },
+        {
+          duration: customEasing
+            ? durationRef.current
+            : Math.round(durationRef.current * EXIT_DURATION_RATIO),
+          easing: customEasing ? easingRef.current : Easing.in(Easing.cubic),
+        },
         (finished) => {
           if (finished) {
             scheduleOnRN(handleClosed);

@@ -131,6 +131,10 @@ const [visible, setVisible] = useState(false);
 
 `bounce` opens with a spring (small overshoot); `easing` applies to its close only, and the close has no bounce.
 
+Exit rule: when `easing` is not set, close uses an ease-in curve and lasts 80% of `duration`; when you set `easing`, it is used for open and close with the full `duration`.
+
+`slide` moves the content without a fade (the backdrop still fades), and `scale` starts from 0.9.
+
 The modal stays mounted until the close animation ends, then calls `onClosed`.
 
 ## Props
@@ -143,7 +147,7 @@ The modal stays mounted until the close animation ends, then calls `onClosed`.
 | `onClosed` | `() => void` | `undefined` | Called when the close animation finishes. |
 | `animation` | `'fade' \| 'slide' \| 'scale' \| 'bounce'` | `'fade'` | Content animation. |
 | `duration` | `number` | `250` | Animation time in ms. |
-| `easing` | `EasingFunction` | `Easing.out(Easing.cubic)` | Easing for open and close (for `bounce`, close only). |
+| `easing` | `EasingFunction` | `Easing.out(Easing.cubic)` | Easing for open and close (for `bounce`, close only). When not set, close uses ease-in at 80% of `duration`. |
 | `backdropColor` | `string` | `'rgba(0,0,0,0.5)'` | Backdrop color. |
 | `renderBackdrop` | `(progress: SharedValue<number>) => ReactNode` | `undefined` | Replaces the default backdrop. |
 | `closeOnBackdropPress` | `boolean` | `true` | Call `onClose` when the backdrop is pressed. |
