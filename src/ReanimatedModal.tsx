@@ -16,6 +16,7 @@ import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
+  withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -112,6 +113,10 @@ export const ReanimatedModal = forwardRef<
   const wasOpen = useRef(false);
   const easingRef = useRef(easing);
   easingRef.current = easing;
+  const animationRef = useRef(animation);
+  animationRef.current = animation;
+  const durationRef = useRef(duration);
+  durationRef.current = duration;
 
   const callbacks = useRef({ onOpened, onClosed });
   callbacks.current = { onOpened, onClosed };
@@ -135,20 +140,29 @@ export const ReanimatedModal = forwardRef<
     if (open) {
       wasOpen.current = true;
       setMounted(true);
-      progress.value = withTiming(
-        1,
-        { duration, easing: easingRef.current },
-        (finished) => {
-          if (finished) {
-            scheduleOnRN(handleOpened);
-          }
+      const onOpenEnd = (finished?: boolean) => {
+        'worklet';
+        if (finished) {
+          scheduleOnRN(handleOpened);
         }
-      );
+      };
+      progress.value =
+        animationRef.current === 'bounce'
+          ? withSpring(
+              1,
+              { duration: durationRef.current, dampingRatio: 0.55 },
+              onOpenEnd
+            )
+          : withTiming(
+              1,
+              { duration: durationRef.current, easing: easingRef.current },
+              onOpenEnd
+            );
     } else if (wasOpen.current) {
       wasOpen.current = false;
       progress.value = withTiming(
         0,
-        { duration, easing: easingRef.current },
+        { duration: durationRef.current, easing: easingRef.current },
         (finished) => {
           if (finished) {
             scheduleOnRN(handleClosed);
@@ -156,7 +170,7 @@ export const ReanimatedModal = forwardRef<
         }
       );
     }
-  }, [open, duration, progress, handleOpened, handleClosed]);
+  }, [open, progress, handleOpened, handleClosed]);
 
   const requestClose = useCallback(() => {
     if (!controlled) {
@@ -167,7 +181,9 @@ export const ReanimatedModal = forwardRef<
 
   const screenHeight = useWindowDimensions().height;
 
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(progress.value, 1),
+  }));
 
   if (!mounted && !open) {
     return null;

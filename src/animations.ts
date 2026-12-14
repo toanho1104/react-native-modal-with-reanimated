@@ -1,6 +1,7 @@
 import type { ModalAnimation } from './types';
 
 export const SCALE_START = 0.85;
+export const BOUNCE_START = 0.6;
 
 export function getContentStyle(
   animation: ModalAnimation,
@@ -18,6 +19,12 @@ export function getContentStyle(
     return {
       opacity: progress,
       transform: [{ scale: SCALE_START + (1 - SCALE_START) * progress }],
+    };
+  }
+  if (animation === 'bounce') {
+    return {
+      opacity: Math.min(progress, 1),
+      transform: [{ scale: BOUNCE_START + (1 - BOUNCE_START) * progress }],
     };
   }
   return { opacity: progress };
