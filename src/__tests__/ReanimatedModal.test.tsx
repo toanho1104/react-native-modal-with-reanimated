@@ -141,7 +141,9 @@ describe('AC4: backdrop press', () => {
       onClose,
       closeOnBackdropPress: false,
     });
-    await fireEvent.press(screen.getByTestId('reanimated-modal-backdrop'));
+    await fireEvent.press(
+      screen.getByTestId('reanimated-modal-backdrop', { hidden: true })
+    );
     expect(onClose).toHaveBeenCalledTimes(0);
   });
 

@@ -244,14 +244,14 @@ describe('AC6: type and README', () => {
 });
 
 describe('AC7: version', () => {
-  it('AC7: package.json version is 0.1.0-beta.2', () => {
+  it('AC7: package.json version is 0.1.0-beta.3', () => {
     const pkg = JSON.parse(fs.readFileSync(`${root}/package.json`, 'utf8')) as {
       version: string;
     };
-    expect(pkg.version).toBe('0.1.0-beta.2');
+    expect(pkg.version).toBe('0.1.0-beta.3');
   });
 
-  it('AC7: VERSION is 0.1.0-beta.2', () => {
-    expect(VERSION).toBe('0.1.0-beta.2');
+  it('AC7: VERSION is 0.1.0-beta.3', () => {
+    expect(VERSION).toBe('0.1.0-beta.3');
   });
 });

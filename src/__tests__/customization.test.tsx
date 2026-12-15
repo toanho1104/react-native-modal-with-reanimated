@@ -95,14 +95,14 @@ describe('AC3: slide uses the live window height', () => {
 });
 
 describe('AC5: version', () => {
-  it('AC5: package.json version is 0.1.0-beta.2', () => {
+  it('AC5: package.json version is 0.1.0-beta.3', () => {
     const pkg = require('../../package.json') as { version: string };
-    expect(pkg.version).toBe('0.1.0-beta.2');
+    expect(pkg.version).toBe('0.1.0-beta.3');
   });
 
   it('AC5: VERSION export equals package.json version', () => {
     const pkg = require('../../package.json') as { version: string };
-    expect(VERSION).toBe('0.1.0-beta.2');
+    expect(VERSION).toBe('0.1.0-beta.3');
     expect(VERSION).toBe(pkg.version);
   });
 });

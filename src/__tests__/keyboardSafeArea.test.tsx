@@ -71,7 +71,7 @@ const hideAndroid = () =>
   emit('keyboardDidHide', { duration: 0, endCoordinates: { height: 0 } });
 
 const content = () => {
-  const node = screen.getByTestId('m-content');
+  const node = screen.getByTestId('m-layout');
   return {
     ...(StyleSheet.flatten(node.props.style) as Record<string, unknown>),
     ...(getAnimatedStyle(node) as Record<string, unknown>),

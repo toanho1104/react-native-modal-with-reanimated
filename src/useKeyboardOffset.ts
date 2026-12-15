@@ -23,7 +23,16 @@ export function useKeyboardOffset(enabled: boolean): SharedValue<number> {
       return undefined;
     }
     const ios = Platform.OS === 'ios';
-    const baselineHeight = Dimensions.get('window').height;
+    let baselineHeight = Dimensions.get('window').height;
+
+    const onDimensions = ({ window }: { window: { height: number } }) => {
+      if (offset.value === 0) {
+        baselineHeight = window.height;
+      }
+    };
+    const dims = ios
+      ? undefined
+      : Dimensions.addEventListener('change', onDimensions);
 
     const animateTo = (value: number, duration: number) => {
       offset.value = withTiming(value, {
@@ -55,6 +64,7 @@ export function useKeyboardOffset(enabled: boolean): SharedValue<number> {
     return () => {
       show.remove();
       hide.remove();
+      dims?.remove();
     };
   }, [enabled, offset]);
 
