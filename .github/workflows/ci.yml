@@ -9,6 +9,7 @@ on:
   merge_group:
     types:
       - checks_requested
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -58,6 +59,8 @@ jobs:
         run: yarn prepare
 
   build-android:
+    # Native example builds are slow; run them on PRs and manual runs only.
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
 
     env:
@@ -121,6 +124,8 @@ jobs:
           yarn turbo run build:android --cache-dir="${{ env.TURBO_CACHE_DIR }}"
 
   build-ios:
+    # Native example builds are slow; run them on PRs and manual runs only.
+    if: github.event_name != 'push'
     runs-on: macos-latest
 
     env:
