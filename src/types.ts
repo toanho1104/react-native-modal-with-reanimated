@@ -16,6 +16,8 @@ export type ReanimatedModalProps = {
   backdropColor?: string;
   renderBackdrop?: (progress: SharedValue<number>) => ReactNode;
   closeOnBackdropPress?: boolean;
+  /** Screen-reader label of the backdrop button. Default: 'Close'. */
+  backdropAccessibilityLabel?: string;
   contentStyle?: StyleProp<ViewStyle>;
   /** Lift the content above the keyboard. Default: true. */
   avoidKeyboard?: boolean;

@@ -63,11 +63,10 @@ function ModalContent({
   const right = safeArea ? insets.right : 0;
   const bottomInset = safeArea ? insets.bottom : 0;
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    ...getContentStyle(animation, progress.value, screenHeight),
-    paddingTop: top,
-    paddingLeft: left,
-    paddingRight: right,
+  const animatedStyle = useAnimatedStyle(() =>
+    getContentStyle(animation, progress.value, screenHeight)
+  );
+  const layoutStyle = useAnimatedStyle(() => ({
     paddingBottom: Math.max(bottomInset, keyboard.value),
   }));
 
@@ -75,9 +74,20 @@ function ModalContent({
     <Animated.View
       testID={`${testID}-content`}
       pointerEvents="box-none"
-      style={[styles.content, contentStyle, animatedStyle]}
+      style={[styles.content, animatedStyle]}
     >
-      {children}
+      <Animated.View
+        testID={`${testID}-layout`}
+        pointerEvents="box-none"
+        style={[
+          styles.layout,
+          { paddingTop: top, paddingLeft: left, paddingRight: right },
+          contentStyle,
+          layoutStyle,
+        ]}
+      >
+        {children}
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -97,6 +107,7 @@ export const ReanimatedModal = forwardRef<
     backdropColor = 'rgba(0,0,0,0.5)',
     renderBackdrop,
     closeOnBackdropPress = true,
+    backdropAccessibilityLabel = 'Close',
     contentStyle,
     avoidKeyboard = true,
     safeArea = true,
@@ -181,8 +192,15 @@ export const ReanimatedModal = forwardRef<
     }
   }, [open, progress, handleOpened, handleClosed]);
 
+  const openRef = useRef(open);
+  openRef.current = open;
+
   const requestClose = useCallback(() => {
+    if (!openRef.current) {
+      return;
+    }
     if (!controlled) {
+      openRef.current = false;
       setInternalOpen(false);
     }
     onClose?.();
@@ -211,6 +229,15 @@ export const ReanimatedModal = forwardRef<
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={closeOnBackdropPress ? requestClose : undefined}
+          {...(closeOnBackdropPress
+            ? {
+                accessibilityRole: 'button' as const,
+                accessibilityLabel: backdropAccessibilityLabel,
+              }
+            : {
+                accessible: false,
+                importantForAccessibility: 'no-hide-descendants' as const,
+              })}
         >
           {renderBackdrop ? (
             renderBackdrop(progress)
@@ -249,6 +276,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+  },
+  layout: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -2,7 +2,7 @@
 
 A smooth React Native modal built on the native `Modal` and Reanimated. It offers four animations (fade, slide, scale, bounce), keyboard avoidance, safe-area padding and a custom backdrop. Animations run on the UI thread, and you can drive the modal with a hook, a ref or a controlled `visible` prop.
 
-> **Beta:** this package is a beta (`0.1.0-beta.2`). The API may change before 1.0.
+> **Beta:** this package is a beta (`0.1.0-beta.3`). The API may change before 1.0.
 
 ## Features
 
@@ -292,10 +292,11 @@ export function CallbacksExample() {
 | `backdropColor` | `string` | `'rgba(0,0,0,0.5)'` | Backdrop color. |
 | `renderBackdrop` | `(progress: SharedValue<number>) => ReactNode` | `undefined` | Replaces the default backdrop. |
 | `closeOnBackdropPress` | `boolean` | `true` | Call `onClose` when the backdrop is pressed. |
+| `backdropAccessibilityLabel` | `string` | `'Close'` | Screen-reader label of the backdrop button (used when `closeOnBackdropPress` is true). |
 | `contentStyle` | `StyleProp<ViewStyle>` | `undefined` | Style of the content container. |
 | `avoidKeyboard` | `boolean` | `true` | Lift the content above the keyboard. |
 | `safeArea` | `boolean` | `true` | Pad the content by the safe-area insets. |
-| `testID` | `string` | `'reanimated-modal'` | Base test id (`-content` and `-backdrop` are appended). |
+| `testID` | `string` | `'reanimated-modal'` | Base test id (`-content`, `-layout` and `-backdrop` are appended). |
 | `children` | `ReactNode` | `undefined` | Modal content. |
 
 ## API
@@ -322,7 +323,7 @@ Returns `UseReanimatedModalResult`:
 
 - Component and hook: `ReanimatedModal`, `useReanimatedModal`.
 - Types: `ReanimatedModalProps`, `ReanimatedModalRef`, `UseReanimatedModalResult`, `ModalAnimation`.
-- `VERSION`: the package version string (`'0.1.0-beta.2'`).
+- `VERSION`: the package version string (`'0.1.0-beta.3'`).
 
 ## Custom backdrop
 
@@ -541,7 +542,8 @@ export function FullWidth() {
 
 The modal renders these test ids, built from the `testID` prop (default `'reanimated-modal'`):
 
-- `${testID}-content`: the animated content container.
+- `${testID}-content`: the animated container (opacity and transform only).
+- `${testID}-layout`: the inner layout view that holds `contentStyle`, the safe-area padding and the keyboard padding.
 - `${testID}-backdrop`: the default backdrop (not rendered when you use `renderBackdrop`).
 
 ```tsx
