@@ -6,11 +6,12 @@ A smooth React Native modal built on the native `Modal` and Reanimated. It offer
 
 ## Features
 
-- Animations run on the UI thread with Reanimated.
+- Animations run on the UI thread with Reanimated, and open/close only animate `opacity` and `transform` (no layout work per frame).
 - Four presets: `fade`, `slide`, `scale` and `bounce`.
 - Three ways to drive it: a hook, a ref, or a controlled `visible` prop.
 - Custom backdrop through `renderBackdrop`, driven by the animation progress.
 - Keyboard avoidance and safe-area padding are on by default.
+- Accessible backdrop: announced as a close button, with a label you can translate.
 - No `react-native-gesture-handler` needed.
 - Small: one component, one hook and a few types.
 
@@ -242,6 +243,8 @@ export function SlowLinear() {
 | `onClosed` | The close animation has finished and the modal is unmounted. |
 
 Use `onClose` to update your state, `onOpened` for work that needs the finished layout, and `onClosed` for cleanup.
+
+`onClose` runs once per close: extra backdrop presses or back-button presses while the modal is closing are ignored.
 
 ```tsx
 import { useRef, useState, type ComponentRef } from 'react';
@@ -531,6 +534,20 @@ export function FullWidth() {
   );
 }
 ```
+
+## Accessibility
+
+- When `closeOnBackdropPress` is `true` (default), the backdrop is a button for screen readers (VoiceOver, TalkBack) with the label from `backdropAccessibilityLabel` (default `'Close'`). Translate it for your app:
+
+  ```tsx
+  <ReanimatedModal {...modal.props} backdropAccessibilityLabel="Đóng">
+    {/* content */}
+  </ReanimatedModal>
+  ```
+
+- When `closeOnBackdropPress` is `false`, the backdrop is hidden from screen readers.
+- Reanimated follows the system Reduce Motion setting by default, so users who turn it on see the modal without the motion.
+- Give your own buttons inside the modal clear labels; the modal does not add any to its content.
 
 ## Keyboard & safe area
 
